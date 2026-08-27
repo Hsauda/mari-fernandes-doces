@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel da Mari - Confeitaria Artesanal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+</head>
+<body class="bg-[#FBF9F5] font-sans flex h-screen overflow-hidden text-gray-800">
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-6 right-6 z-[9999] transform transition-all duration-300 translate-x-[150%] opacity-0 bg-white border-l-4 border-emerald-500 p-4 rounded-xl shadow-2xl flex items-center gap-3 min-w-[280px]">
+        <div class="bg-emerald-100 p-2 rounded-full text-emerald-600 icon-container">
+            <i data-feather="check-circle" class="w-5 h-5 toast-icon"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-bold text-gray-800" id="toast-title">Sucesso!</h4>
+            <p class="text-xs text-gray-500" id="toast-msg">Operação realizada.</p>
+        </div>
+    </div>
+
+    <!-- MENU LATERAL -->
+    <aside class="w-64 bg-white border-r border-rose-100 flex flex-col justify-between hidden md:flex shadow-sm">
+        <div>
+            <div class="p-6 border-b border-rose-50">
+                <h1 class="text-xl font-bold text-rose-600 tracking-wide">Painel da Mari</h1>
+                <p class="text-xs text-rose-400 font-medium">Confeitaria Artesanal</p>
+            </div>
+            <nav class="p-4 space-y-1.5">
+                <a href="#inicio" onclick="mudarAba('inicio')" id="menu-inicio" class="flex items-center gap-3 px-4 py-3 text-rose-600 bg-rose-50 font-semibold rounded-2xl transition"><i data-feather="home"></i> Início</a>
+                <a href="#encomendas" onclick="mudarAba('encomendas')" id="menu-encomendas" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-rose-50/50 hover:text-rose-600 rounded-2xl transition"><i data-feather="calendar"></i> Encomendas</a>
+                <a href="#manual" onclick="mudarAba('manual')" id="menu-manual" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-rose-50/50 hover:text-rose-600 rounded-2xl transition"><i data-feather="plus-circle"></i> Novo Pedido (Zap)</a>
+                <a href="#cardapio" onclick="mudarAba('cardapio')" id="menu-cardapio" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-rose-50/50 hover:text-rose-600 rounded-2xl transition"><i data-feather="grid"></i> Cardápio & Produtos</a>
+                <a href="#config" onclick="mudarAba('config')" id="menu-config" class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-rose-50/50 hover:text-rose-600 rounded-2xl transition"><i data-feather="settings"></i> Configurações</a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-rose-50">
+            <a href="/" class="flex items-center gap-2 text-sm text-gray-500 hover:text-rose-600 transition"><i data-feather="arrow-left"></i> Ver Site Público</a>
+        </div>
+    </aside>
+
+    <!-- CONTEUDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto relative">
+        <div class="p-8 max-w-6xl w-full mx-auto">
+            
+            <section id="aba-inicio" class="space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Resumo da Cozinha</h2>
+                    <p class="text-gray-500 text-sm">Visão geral das encomendas e desempenho da doceria.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm">
+                        <p class="text-sm text-gray-500 font-medium">Total de Encomendas</p>
+                        <h3 id="stat-total" class="text-3xl font-bold text-rose-600 mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm">
+                        <p class="text-sm text-gray-500 font-medium">Aguardando Pagamento</p>
+                        <h3 id="stat-pendente" class="text-3xl font-bold text-amber-500 mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm">
+                        <p class="text-sm text-gray-500 font-medium">Produtos no Cardápio</p>
+                        <h3 id="stat-produtos" class="text-3xl font-bold text-teal-600 mt-1">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <section id="aba-encomendas" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-900">Lista de Encomendas</h2>
+                <div class="bg-white rounded-3xl border border-rose-100 shadow-sm overflow-hidden">
+                    <div id="lista-encomendas" class="p-6 text-gray-500">Carregando encomendas...</div>
+                </div>
+            </section>
+
+            <section id="aba-manual" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-900">Novo Pedido Manual (WhatsApp / Balcão)</h2>
+                <form id="form-manual" class="bg-white p-8 rounded-3xl border border-rose-100 shadow-sm space-y-6" onsubmit="criarEncomenda(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Cliente</label>
+                            <input type="text" id="cli-nome" required placeholder="Ex: Dona Maria" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">WhatsApp</label>
+                            <input type="text" id="cli-zap" required placeholder="(11) 99999-9999" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data do Evento</label>
+                            <input type="date" id="cli-data" required class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Entrega</label>
+                            <select id="cli-entrega" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                                <option value="Retirada">Retirada na Loja</option>
+                                <option value="Entrega">Delivery</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="border-t border-rose-50 pt-4 space-y-3">
+                        <label class="block text-base font-bold text-gray-800">Montar Carrinho de Produtos</label>
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                            <div class="md:col-span-6">
+                                <label class="block text-xs text-gray-500 mb-1">Produto</label>
+                                <select id="item-produto-select" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50"><option value="">Selecione um produto...</option></select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs text-gray-500 mb-1">Quantidade</label>
+                                <input type="number" id="item-qtd" min="1" value="1" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                            </div>
+                            <div class="md:col-span-3">
+                                <button type="button" onclick="adicionarItemCarrinho()" class="w-full bg-gray-900 text-white font-semibold py-3.5 rounded-2xl hover:bg-gray-800 transition flex items-center justify-center gap-2"><i data-feather="plus"></i> Adicionar</button>
+                            </div>
+                        </div>
+                        <div class="bg-rose-50/30 rounded-2xl p-4 border border-rose-100 mt-4">
+                            <div id="carrinho-vazio" class="text-sm text-gray-400 text-center py-2">Nenhum item adicionado ao pedido ainda.</div>
+                            <div id="carrinho-lista" class="space-y-2 hidden"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center bg-rose-50/80 p-4 rounded-2xl border border-rose-100">
+                        <span class="font-bold text-gray-700">Valor Total do Pedido:</span>
+                        <span id="carrinho-total-txt" class="text-2xl font-bold text-rose-600">R$ 0,00</span>
+                    </div>
+                    <button type="submit" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-semibold py-4 rounded-2xl transition shadow-sm">Salvar Encomenda no Banco de Dados</button>
+                </form>
+            </section>
+
+            <section id="aba-cardapio" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Vitrine da Doceria</span>
+                        <h2 class="text-2xl font-bold text-gray-900">Cardápio & Produtos</h2>
+                        <p class="text-gray-500 text-sm">Gerencie seus itens em lista por categoria, com fotos e opcionais detalhados.</p>
+                    </div>
+                    <button onclick="abrirModalCadastrar()" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold px-5 py-3 rounded-2xl shadow-sm transition flex items-center gap-2">
+                        <i data-feather="plus"></i> Novo Produto
+                    </button>
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i data-feather="search" class="w-4 h-4"></i></span>
+                    <input type="text" id="busca-produto" oninput="filtrarProdutosCardapio()" placeholder="Buscar bolo, brigadeiro, doces..." class="w-full pl-11 pr-4 py-3.5 bg-white border border-rose-100 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-rose-400 shadow-sm">
+                </div>
+                <div id="vitrine-cardapio" class="space-y-6"><p class="text-gray-500 py-4">Carregando cardápio...</p></div>
+            </section>
+
+            <section id="aba-config" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-gray-900">Configurações & Logística</h2>
+                <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm"><p class="text-gray-500">Sistema otimizado para a rotina da confeitaria.</p></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL DE CADASTRO -->
+    <div id="modal-cadastrar" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl my-6 border border-rose-100 max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="p-6 border-b border-rose-100 flex justify-between items-center bg-rose-50/30">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center"><i data-feather="plus-circle" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg">Cadastrar Novo Produto</h3>
+                        <p class="text-xs text-gray-500">Preencha as informações básicas e adicione complementos.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="fecharModalCadastrar()" class="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition"><i data-feather="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <form id="form-cadastrar-modal" onsubmit="cadastrarProduto(event)" class="p-6 space-y-6 overflow-y-auto flex-1">
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider flex items-center gap-1.5"><i data-feather="info" class="w-3.5 h-3.5"></i> 1. Informações Básicas</h4>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Nome do Doce *</label>
+                        <input type="text" id="prod-nome" required placeholder="Ex: Bolo de Chocolate Belga" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Categoria *</label>
+                            <select id="prod-cat" required onchange="tratarMudancaCategoria('novo')" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm">
+                                <option value="">Selecione...</option>
+                                <option value="__nova__" class="text-rose-600 font-bold">+ Adicionar nova...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Preço Base (A partir de) *</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 font-bold text-sm">R$</span>
+                                <input type="number" step="0.01" id="prod-preco" required value="0.00" class="w-full border border-gray-200 rounded-2xl py-3.5 pl-11 pr-3 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 font-bold text-rose-600 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Descrição</label>
+                        <textarea id="prod-desc" rows="2" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm" placeholder="Ex: Massa fofinha..."></textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-rose-50">
+                    <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider flex items-center gap-1.5"><i data-feather="image" class="w-3.5 h-3.5"></i> 2. Foto do Produto</h4>
+                    <div class="border-2 border-dashed border-rose-200 rounded-2xl p-5 text-center bg-rose-50/20 hover:bg-rose-50/40 transition cursor-pointer relative">
+                        <input type="file" id="prod-imagem" accept="image/*" onchange="tratarPreviewImagem(event, 'preview-novo')" class="absolute inset-0 opacity-0 cursor-pointer">
+                        <div id="preview-novo-placeholder" class="space-y-1.5">
+                            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center mx-auto"><i data-feather="upload" class="w-5 h-5"></i></div>
+                            <p class="text-xs text-gray-700 font-semibold">Clique para enviar ou arraste a foto</p>
+                        </div>
+                        <img id="preview-novo-img" class="hidden max-h-36 mx-auto rounded-xl object-cover shadow-sm">
+                    </div>
+                </div>
+
+                <!-- TABELA COMPACTA DE COMPLEMENTOS -->
+                <div class="space-y-3 pt-4 border-t border-rose-50">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider flex items-center gap-1.5"><i data-feather="layers" class="w-3.5 h-3.5"></i> 3. Complementos e Sabores</h4>
+                        <button type="button" onclick="adicionarLinhaTabelaComplemento('novo')" class="text-xs bg-rose-500 text-white px-3.5 py-2 rounded-xl font-semibold hover:bg-rose-600 transition flex items-center gap-1.5 shadow-sm">
+                            <i data-feather="plus" class="w-3.5 h-3.5"></i> Adicionar Linha
+                        </button>
+                    </div>
+
+                    <div class="bg-rose-50/30 rounded-2xl border border-rose-100 overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-rose-100/50 text-rose-900 border-b border-rose-100 font-semibold">
+                                <tr>
+                                    <th class="p-3">Nome do Item</th>
+                                    <th class="p-3 w-40">Tipo de Escolha</th>
+                                    <th class="p-3 w-28">Adicional (R$)</th>
+                                    <th class="p-3 w-12 text-center">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-complementos-novo" class="divide-y divide-rose-100 bg-white">
+                                <!-- Linhas inseridas via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-rose-100">
+                    <button type="button" onclick="fecharModalCadastrar()" class="px-5 py-3 text-gray-600 hover:bg-gray-100 rounded-2xl transition text-sm font-semibold">Cancelar</button>
+                    <button type="submit" class="px-7 py-3 bg-rose-500 text-white font-semibold rounded-2xl hover:bg-rose-600 transition shadow-md text-sm">Salvar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div id="modal-editar" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl my-6 border border-rose-100 max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="p-6 border-b border-rose-100 flex justify-between items-center bg-rose-50/30">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center"><i data-feather="edit-2" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg">Editar Produto</h3>
+                        <p class="text-xs text-gray-500">Altere as informações ou os complementos do item.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="fecharModalEditar()" class="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition"><i data-feather="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <form id="form-editar" onsubmit="salvarEdicaoProduto(event)" class="p-6 space-y-6 overflow-y-auto flex-1">
+                <input type="hidden" id="edit-id">
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider flex items-center gap-1.5"><i data-feather="info" class="w-3.5 h-3.5"></i> 1. Informações Básicas</h4>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Nome do Produto *</label>
+                        <input type="text" id="edit-nome" required class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Categoria *</label>
+                            <select id="edit-cat" required onchange="tratarMudancaCategoria('edit')" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm">
+                                <option value="">Selecione...</option>
+                                <option value="__nova__" class="text-rose-600 font-bold">+ Adicionar nova...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Preço Base *</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 font-bold text-sm">R$</span>
+                                <input type="number" step="0.01" id="edit-preco" required class="w-full border border-gray-200 rounded-2xl py-3.5 pl-11 pr-3 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 font-bold text-rose-600 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Descrição</label>
+                            <textarea id="edit-desc" rows="2" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">Status na Loja</label>
+                            <select id="edit-status" class="w-full border border-gray-200 rounded-2xl p-3.5 outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 text-sm">
+                                <option value="Ativo">Ativo (Disponível)</option>
+                                <option value="Pausado">Pausado (Oculto)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-rose-50">
+                    <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider flex items-center gap-1.5"><i data-feather="image" class="w-3.5 h-3.5"></i> 2. Foto do Produto</h4>
+                    <div class="border-2 border-dashed border-rose-200 rounded-2xl p-5 text-center bg-rose-50/20 hover:bg-rose-50/40 transition cursor-pointer relative">
+                        <input type="file" id="edit-imagem" accept="image/*" onchange="tratarPreviewImagem(event, 'preview-edit')" class="absolute inset-0 opacity-0 cursor-pointer">
+                        <div id="preview-edit-placeholder" class="space-y-1.5">
+                            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center mx-auto"><i data-feather="upload" class="w-5 h-5"></i></div>
+                            <p class="text-xs text-gray-700 font-semibold">Clique para trocar a foto</p>
+                        </div>
+                        <img id="preview-edit-img" class="hidden max-h-36 mx-auto rounded-xl object-cover shadow-sm">
+                    </div>
+                </div>
+
+                <!-- TABELA COMPACTA DE COMPLEMENTOS (EDIÇÃO) -->
+                <div class="space-y-3 pt-4 border-t border-rose-50">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-rose-500 uppercase tracking-wider flex items-center gap-1.5"><i data-feather="layers" class="w-3.5 h-3.5"></i> 3. Complementos e Sabores</h4>
+                        <button type="button" onclick="adicionarLinhaTabelaComplemento('edit')" class="text-xs bg-rose-500 text-white px-3.5 py-2 rounded-xl font-semibold hover:bg-rose-600 transition flex items-center gap-1.5 shadow-sm">
+                            <i data-feather="plus" class="w-3.5 h-3.5"></i> Adicionar Linha
+                        </button>
+                    </div>
+
+                    <div class="bg-rose-50/30 rounded-2xl border border-rose-100 overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-rose-100/50 text-rose-900 border-b border-rose-100 font-semibold">
+                                <tr>
+                                    <th class="p-3">Nome do Item</th>
+                                    <th class="p-3 w-40">Tipo de Escolha</th>
+                                    <th class="p-3 w-28">Adicional (R$)</th>
+                                    <th class="p-3 w-12 text-center">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-complementos-edit" class="divide-y divide-rose-100 bg-white">
+                                <!-- Linhas inseridas via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-rose-100">
+                    <button type="button" onclick="fecharModalEditar()" class="px-5 py-3 text-gray-600 hover:bg-gray-100 rounded-2xl transition text-sm font-semibold">Cancelar</button>
+                    <button type="submit" class="px-7 py-3 bg-rose-500 text-white font-semibold rounded-2xl hover:bg-rose-600 transition shadow-md text-sm">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        feather.replace();
+
+        let carrinhoItens = [];
+        let produtosCache = [];
+        let imagemBase64Novo = '';
+        let imagemBase64Edit = '';
+
+        function mostrarToast(titulo, mensagem, tipo = 'sucesso') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = titulo;
+            document.getElementById('toast-msg').innerText = mensagem;
+            const iconContainer = toast.querySelector('.icon-container');
+            const icon = toast.querySelector('.toast-icon');
+
+            toast.classList.remove('border-emerald-500', 'border-red-500');
+            iconContainer.classList.remove('bg-emerald-100', 'text-emerald-600', 'bg-red-100', 'text-red-600');
+            if (tipo === 'erro') {
+                toast.classList.add('border-red-500');
+                iconContainer.classList.add('bg-red-100', 'text-red-600');
+                icon.setAttribute('data-feather', 'alert-circle');
+            } else {
+                toast.classList.add('border-emerald-500');
+                iconContainer.classList.add('bg-emerald-100', 'text-emerald-600');
+                icon.setAttribute('data-feather', 'check-circle');
+            }
+            feather.replace();
+            toast.classList.remove('translate-x-[150%]', 'opacity-0');
+            setTimeout(() => { toast.classList.add('translate-x-[150%]', 'opacity-0'); }, 3000);
+        }
+
+        function mudarAba(aba) {
+            ['inicio', 'encomendas', 'manual', 'cardapio', 'config'].forEach(item => {
+                document.getElementById(`aba-${item}`).classList.add('hidden');
+                document.getElementById(`menu-${item}`).classList.remove('text-rose-600', 'bg-rose-50', 'font-semibold');
+                document.getElementById(`menu-${item}`).classList.add('text-gray-600', 'hover:bg-rose-50/50', 'hover:text-rose-600');
+            });
+            document.getElementById(`aba-${aba}`).classList.remove('hidden');
+            const ativo = document.getElementById(`menu-${aba}`);
+            ativo.classList.remove('text-gray-600', 'hover:bg-rose-50/50', 'hover:text-rose-600');
+            ativo.classList.add('text-rose-600', 'bg-rose-50', 'font-semibold');
+
+            if (aba === 'encomendas') carregarEncomendas();
+            if (aba === 'inicio') carregarDashboard();
+            if (aba === 'cardapio') carregarProdutosCardapio();
+            if (aba === 'manual') carregarSelectProdutos();
+            setTimeout(() => feather.replace(), 50);
+        }
+
+        function obterCategoriasUnicas() {
+            const cats = new Set();
+            produtosCache.forEach(p => { if (p.categoria) cats.add(p.categoria.trim()); });
+            if (cats.size === 0) ['Bolos', 'Doces', 'Salgados', 'Sobremesas'].forEach(c => cats.add(c));
+            return Array.from(cats).sort();
+        }
+
+        function popularSelectCategorias(selectId, categoriaSelecionada = '') {
+            const select = document.getElementById(selectId);
+            const categorias = obterCategoriasUnicas();
+            let html = '<option value="">Selecione...</option>';
+            categorias.forEach(cat => {
+                const selected = cat === categoriaSelecionada ? 'selected' : '';
+                html += `<option value="${cat}" ${selected}>${cat}</option>`;
+            });
+            html += '<option value="__nova__" class="text-rose-600 font-bold">+ Adicionar nova...</option>';
+            select.innerHTML = html;
+        }
+
+        function tratarMudancaCategoria(tipo) {
+            const selectId = tipo === 'novo' ? 'prod-cat' : 'edit-cat';
+            const select = document.getElementById(selectId);
+            if (select.value === '__nova__') {
+                const novaCat = prompt('Digite o nome da nova categoria:');
+                if (novaCat && novaCat.trim() !== '') {
+                    const nomeFormatado = novaCat.trim();
+                    const optionNova = document.createElement('option');
+                    optionNova.value = nomeFormatado;
+                    optionNova.text = nomeFormatado;
+                    optionNova.selected = true;
+                    select.insertBefore(optionNova, select.lastElementChild);
+                    select.value = nomeFormatado;
+                } else {
+                    select.value = '';
+                }
+            }
+        }
+
+        function tratarPreviewImagem(event, tipo) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX_WIDTH = 800, MAX_HEIGHT = 800;
+                    let width = img.width, height = img.height;
+                    if (width > height && width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                    else if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width; canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+                    if (tipo === 'preview-novo') {
+                        imagemBase64Novo = dataUrl;
+                        document.getElementById('preview-novo-placeholder').classList.add('hidden');
+                        const imgEl = document.getElementById('preview-novo-img');
+                        imgEl.src = imagemBase64Novo; imgEl.classList.remove('hidden');
+                    } else {
+                        imagemBase64Edit = dataUrl;
+                        document.getElementById('preview-edit-placeholder').classList.add('hidden');
+                        const imgEl = document.getElementById('preview-edit-img');
+                        imgEl.src = imagemBase64Edit; imgEl.classList.remove('hidden');
+                    }
+                };
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        async function carregarDashboard() {
+            try {
+                const resEnc = await fetch('/api/encomendas');
+                const encomendas = await resEnc.json();
+                document.getElementById('stat-total').innerText = encomendas.length;
+                document.getElementById('stat-pendente').innerText = encomendas.filter(e => e.status === 'Aguardando Pagamento').length;
+                const resProd = await fetch('/api/produtos');
+                produtosCache = await resProd.json();
+                document.getElementById('stat-produtos').innerText = produtosCache.length;
+            } catch (err) { console.error(err); }
+        }
+
+        async function carregarEncomendas() {
+            const container = document.getElementById('lista-encomendas');
+            container.innerHTML = '<p class="p-6">Carregando...</p>';
+            try {
+                const res = await fetch('/api/encomendas');
+                const data = await res.json();
+                if (data.length === 0) { container.innerHTML = '<p class="p-6 text-gray-500">Nenhuma encomenda registrada ainda.</p>'; return; }
+                let html = '<div class="divide-y divide-rose-50">';
+                data.forEach(enc => {
+                    html += `<div class="p-4 flex justify-between items-center hover:bg-rose-50/20 transition rounded-2xl">
+                        <div>
+                            <h4 class="font-bold text-gray-800">${enc.cliente_nome} (${enc.cliente_whatsapp})</h4>
+                            <p class="text-sm text-gray-500">Evento: ${enc.data_evento} | Entrega: ${enc.tipo_entrega}</p>
+                            <p class="text-xs text-rose-600 font-medium mt-1">Itens: ${enc.itens}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-bold text-gray-700">R$ ${Number(enc.valor_total).toFixed(2)}</span>
+                            <span class="block text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-medium mt-1">${enc.status}</span>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } catch (err) { container.innerHTML = '<p class="p-6 text-red-500">Erro ao carregar dados.</p>'; }
+        }
+
+        async function carregarProdutosCardapio() {
+            try {
+                const res = await fetch('/api/produtos');
+                produtosCache = await res.json();
+                renderizarVitrineCardapio(produtosCache);
+            } catch (err) { document.getElementById('vitrine-cardapio').innerHTML = '<p class="text-red-500 py-4">Erro ao carregar cardápio.</p>'; }
+        }
+
+        function filtrarProdutosCardapio() {
+            const termo = document.getElementById('busca-produto').value.toLowerCase();
+            const filtrados = produtosCache.filter(p => p.nome.toLowerCase().includes(termo) || p.categoria.toLowerCase().includes(termo));
+            renderizarVitrineCardapio(filtrados);
+        }
+
+        function renderizarVitrineCardapio(produtos) {
+            const container = document.getElementById('vitrine-cardapio');
+            if (produtos.length === 0) { container.innerHTML = '<div class="text-center py-10 bg-white rounded-3xl border border-rose-100"><p class="text-gray-400">Nenhum produto cadastrado.</p></div>'; return; }
+
+            const categoriasMap = {};
+            produtos.forEach(prod => {
+                const cat = prod.categoria || 'Geral';
+                if (!categoriasMap[cat]) categoriasMap[cat] = [];
+                categoriasMap[cat].push(prod);
+            });
+
+            let html = '';
+            for (const [categoria, itens] of Object.entries(categoriasMap)) {
+                html += `
+                <div class="space-y-3">
+                    <div class="bg-rose-100/60 px-5 py-3 rounded-2xl flex justify-between items-center border border-rose-200">
+                        <h3 class="font-bold text-rose-900 text-lg">${categoria}</h3>
+                        <span class="text-xs font-semibold bg-white text-rose-600 px-3 py-1 rounded-xl border border-rose-200">${itens.length} ite${itens.length > 1 ? 'ns' : 'm'}</span>
+                    </div>
+                    <div class="space-y-4">`;
+
+                itens.forEach(prod => {
+                    const status = prod.status || 'Ativo';
+                    const statusBadge = status === 'Ativo' ? '<span class="px-2.5 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-700 font-medium">Ativo</span>' : '<span class="px-2.5 py-0.5 text-xs rounded-full bg-gray-200 text-gray-600 font-medium">Pausado</span>';
+                    let imgTag = prod.imagem ? `<img src="${prod.imagem}" class="w-16 h-16 rounded-2xl object-cover border border-rose-100 shrink-0">` : `<div class="w-16 h-16 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-300 shrink-0"><i data-feather="image" class="w-6 h-6"></i></div>`;
+
+                    let opcionaisHTML = '';
+                    try {
+                        const ops = prod.opcionais ? JSON.parse(prod.opcionais) : [];
+                        if (ops.length > 0) {
+                            opcionaisHTML = '<div class="mt-4 pt-3 border-t border-rose-50 space-y-2"><div class="text-xs bg-rose-50/40 p-3 rounded-xl border border-rose-100/60"><span class="font-bold text-rose-700 block mb-1">! Complementos:</span><ul class="space-y-1 pl-2">';
+                            ops.forEach(gi => {
+                                let tipoDesc = gi.tipo === 'quantidade' ? 'Mix (Qtd)' : (gi.tipo === 'radio' ? 'Único' : 'Opcional');
+                                opcionaisHTML += `<li class="flex justify-between items-center text-gray-600"><span>• ${gi.nome} (${tipoDesc})</span><span class="font-semibold text-rose-600">+ R$ ${Number(gi.preco || 0).toFixed(2)}</span></li>`;
+                            });
+                            opcionaisHTML += '</ul></div></div>';
+                        }
+                    } catch(e) {}
+
+                    html += `
+                    <div class="bg-white p-6 rounded-3xl border border-rose-100 shadow-sm transition hover:shadow-md">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div class="flex items-start gap-4">
+                                ${imgTag}
+                                <div>
+                                    <div class="flex items-center gap-2"><h4 class="font-bold text-gray-900 text-lg">${prod.nome}</h4>${statusBadge}</div>
+                                    <p class="text-xs text-gray-400 mt-0.5">Cat: ${prod.categoria}</p>
+                                    <p class="text-sm text-gray-600 mt-1">${prod.descricao || 'Sem descrição.'}</p>
+                                    <p class="text-rose-600 font-bold text-base mt-2">R$ ${Number(prod.preco || 0).toFixed(2)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick='abrirModalEditar(${JSON.stringify(prod).replace(/'/g, "&apos;")})' class="p-2.5 rounded-2xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition" title="Editar"><i data-feather="edit-2" class="w-4 h-4"></i></button>
+                                <button onclick='excluirProduto("${prod.id}")' class="p-2.5 rounded-2xl bg-gray-50 text-gray-400 hover:bg-red-50 hover:text-red-500 transition" title="Excluir"><i data-feather="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        ${opcionaisHTML}
+                    </div>`;
+                });
+                html += `</div></div>`;
+            }
+            container.innerHTML = html;
+            setTimeout(() => feather.replace(), 50);
+        }
+
+        // --- SISTEMA DE TABELA DE COMPLEMENTOS NO PAINEL ---
+        function adicionarLinhaTabelaComplemento(modo, dadosItem = null) {
+            const tbodyId = modo === 'novo' ? 'tabela-complementos-novo' : 'tabela-complementos-edit';
+            const tbody = document.getElementById(tbodyId);
+
+            const nome = dadosItem ? dadosItem.nome : '';
+            const tipo = dadosItem ? dadosItem.tipo : 'extra';
+            const preco = dadosItem ? Number(dadosItem.preco || 0).toFixed(2) : '0.00';
+
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-rose-50/20 transition";
+            tr.innerHTML = `
+                <td class="p-2.5">
+                    <input type="text" placeholder="Ex: Ninho com Nutella" value="${nome}" class="tr-nome w-full border border-gray-200 rounded-xl p-2 text-xs outline-none focus:ring-1 focus:ring-rose-400 bg-white">
+                </td>
+                <td class="p-2.5">
+                    <select class="tr-tipo w-full border border-gray-200 rounded-xl p-2 text-xs outline-none bg-white font-medium text-gray-700">
+                        <option value="extra" ${tipo === 'extra' ? 'selected' : ''}>Opcional (Check)</option>
+                        <option value="radio" ${tipo === 'radio' ? 'selected' : ''}>Escolha Única</option>
+                        <option value="quantidade" ${tipo === 'quantidade' ? 'selected' : ''}>Mix (Qtd)</option>
+                    </select>
+                </td>
+                <td class="p-2.5">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-2 text-gray-400 text-xs font-bold">R$</span>
+                        <input type="number" step="0.01" value="${preco}" class="tr-preco w-full border border-gray-200 rounded-xl py-2 pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-rose-400 bg-white font-bold text-rose-600">
+                    </div>
+                </td>
+                <td class="p-2.5 text-center">
+                    <button type="button" onclick="this.closest('tr').remove()" class="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition"><i data-feather="trash-2" class="w-4 h-4"></i></button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            setTimeout(() => feather.replace(), 50);
+        }
+
+        function coletarComplementosTabela(modo) {
+            const tbodyId = modo === 'novo' ? 'tabela-complementos-novo' : 'tabela-complementos-edit';
+            const linhas = document.querySelectorAll(`#${tbodyId} tr`);
+            let lista = [];
+            linhas.forEach(tr => {
+                const nome = tr.querySelector('.tr-nome').value.trim();
+                const tipo = tr.querySelector('.tr-tipo').value;
+                const preco = parseFloat(tr.querySelector('.tr-preco').value) || 0;
+                if (nome) {
+                    lista.push({ grupo: 'Complementos', nome, quantidade: '1 un', preco, tipo });
+                }
+            });
+            return lista;
+        }
+
+        function abrirModalCadastrar() {
+            document.getElementById('form-cadastrar-modal').reset();
+            imagemBase64Novo = '';
+            document.getElementById('tabela-complementos-novo').innerHTML = '';
+            document.getElementById('preview-novo-img').classList.add('hidden');
+            document.getElementById('preview-novo-placeholder').classList.remove('hidden');
+            popularSelectCategorias('prod-cat');
+            document.getElementById('modal-cadastrar').classList.remove('hidden');
+            setTimeout(() => feather.replace(), 50);
+        }
+
+        function fecharModalCadastrar() { document.getElementById('modal-cadastrar').classList.add('hidden'); }
+
+        async function cadastrarProduto(e) {
+            e.preventDefault();
+            const complementos = coletarComplementosTabela('novo');
+            const dados = {
+                nome: document.getElementById('prod-nome').value,
+                categoria: document.getElementById('prod-cat').value,
+                preco: parseFloat(document.getElementById('prod-preco').value) || 0,
+                descricao: document.getElementById('prod-desc').value,
+                imagem: imagemBase64Novo,
+                status: 'Ativo',
+                opcionais: JSON.stringify(complementos)
+            };
+
+            try {
+                const res = await fetch('/api/produtos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+                if (res.ok) {
+                    fecharModalCadastrar();
+                    carregarProdutosCardapio();
+                    mostrarToast('Prontinho!', 'Produto cadastrado com sucesso.');
+                } else { mostrarToast('Erro!', 'Não foi possível cadastrar.', 'erro'); }
+            } catch (err) { console.error(err); mostrarToast('Erro!', 'Falha de conexão.', 'erro'); }
+        }
+
+        function abrirModalEditar(prod) {
+            document.getElementById('edit-id').value = prod.id || '';
+            document.getElementById('edit-nome').value = prod.nome || '';
+            popularSelectCategorias('edit-cat', prod.categoria || '');
+            document.getElementById('edit-preco').value = parseFloat(prod.preco || 0).toFixed(2);
+            document.getElementById('edit-desc').value = prod.descricao || '';
+            document.getElementById('edit-status').value = prod.status || 'Ativo';
+            
+            imagemBase64Edit = prod.imagem || '';
+            const imgEl = document.getElementById('preview-edit-img');
+            const placeholderEl = document.getElementById('preview-edit-placeholder');
+            if (imagemBase64Edit) {
+                imgEl.src = imagemBase64Edit; imgEl.classList.remove('hidden'); placeholderEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden'); placeholderEl.classList.remove('hidden');
+            }
+
+            const tbody = document.getElementById('tabela-complementos-edit');
+            tbody.innerHTML = '';
+            try {
+                const ops = prod.opcionais ? JSON.parse(prod.opcionais) : [];
+                ops.forEach(op => adicionarLinhaTabelaComplemento('edit', op));
+            } catch (err) {}
+
+            document.getElementById('modal-editar').classList.remove('hidden');
+            setTimeout(() => feather.replace(), 50);
+        }
+
+        function fecharModalEditar() { document.getElementById('modal-editar').classList.add('hidden'); }
+
+        async function salvarEdicaoProduto(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const complementos = coletarComplementosTabela('edit');
+            const dados = {
+                nome: document.getElementById('edit-nome').value,
+                categoria: document.getElementById('edit-cat').value,
+                preco: parseFloat(document.getElementById('edit-preco').value) || 0,
+                descricao: document.getElementById('edit-desc').value,
+                status: document.getElementById('edit-status').value,
+                imagem: imagemBase64Edit,
+                opcionais: JSON.stringify(complementos)
+            };
+
+            try {
+                const res = await fetch(`/api/produtos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+                if (res.ok) {
+                    fecharModalEditar();
+                    carregarProdutosCardapio();
+                    mostrarToast('Atualizado!', 'O produto foi alterado com sucesso.');
+                } else { mostrarToast('Erro!', 'Não foi possível atualizar.', 'erro'); }
+            } catch (err) { console.error(err); mostrarToast('Erro!', 'Falha de conexão.', 'erro'); }
+        }
+
+        async function excluirProduto(id) {
+            if (!confirm('Deseja realmente excluir este produto?')) return;
+            try {
+                const res = await fetch(`/api/produtos/${id}`, { method: 'DELETE' });
+                if (res.ok) { carregarProdutosCardapio(); mostrarToast('Excluído!', 'O produto foi removido.'); }
+            } catch (err) { console.error(err); }
+        }
+
+        async function carregarSelectProdutos() {
+            try {
+                if (produtosCache.length === 0) { const res = await fetch('/api/produtos'); produtosCache = await res.json(); }
+                const select = document.getElementById('item-produto-select');
+                let html = '<option value="">Selecione um produto...</option>';
+                produtosCache.forEach(p => { html += `<option value="${p.id}" data-preco="${p.preco || 0}">${p.nome} - R$ ${Number(p.preco || 0).toFixed(2)}</option>`; });
+                select.innerHTML = html;
+            } catch (err) { console.error(err); }
+        }
+
+        function adicionarItemCarrinho() {
+            const select = document.getElementById('item-produto-select');
+            const prodId = select.value;
+            if (!prodId) { mostrarToast('Atenção', 'Selecione um produto.', 'erro'); return; }
+            const prodOpt = select.options[select.selectedIndex];
+            const nome = prodOpt.text.split(' - ')[0];
+            const preco = parseFloat(prodOpt.getAttribute('data-preco')) || 0;
+            const qtd = parseInt(document.getElementById('item-qtd').value) || 1;
+            carrinhoItens.push({ produto_id: prodId, nome, preco, quantidade: qtd });
+            atualizarCarrinhoManualUI();
+        }
+
+        function removerItemCarrinhoManual(index) { carrinhoItens.splice(index, 1); atualizarCarrinhoManualUI(); }
+
+        function atualizarCarrinhoManualUI() {
+            const vazio = document.getElementById('carrinho-vazio');
+            const lista = document.getElementById('carrinho-lista');
+            const totalTxt = document.getElementById('carrinho-total-txt');
+            if (carrinhoItens.length === 0) { vazio.classList.remove('hidden'); lista.classList.add('hidden'); totalTxt.innerText = 'R$ 0,00'; return; }
+            vazio.classList.add('hidden'); lista.classList.remove('hidden');
+            let html = '', total = 0;
+            carrinhoItens.forEach((item, idx) => {
+                const subtotal = item.preco * item.quantidade;
+                total += subtotal;
+                html += `<div class="flex justify-between items-center bg-white p-3 rounded-xl border border-rose-100 text-sm"><div><span class="font-bold text-gray-800">${item.nome}</span><span class="text-xs text-gray-500 block">${item.quantidade}x R$ ${item.preco.toFixed(2)}</span></div><div class="flex items-center gap-3"><span class="font-semibold text-rose-600">R$ ${subtotal.toFixed(2)}</span><button type="button" onclick="removerItemCarrinhoManual(${idx})" class="text-gray-400 hover:text-red-500"><i data-feather="trash-2" class="w-4 h-4"></i></button></div></div>`;
+            });
+            lista.innerHTML = html;
+            totalTxt.innerText = `R$ ${total.toFixed(2)}`;
+            setTimeout(() => feather.replace(), 50);
+        }
+
+        async function criarEncomenda(e) {
+            e.preventDefault();
+            if (carrinhoItens.length === 0) { mostrarToast('Carrinho Vazio', 'Adicione itens.', 'erro'); return; }
+            const dados = {
+                cliente_nome: document.getElementById('cli-nome').value,
+                cliente_whatsapp: document.getElementById('cli-zap').value,
+                data_evento: document.getElementById('cli-data').value,
+                tipo_entrega: document.getElementById('cli-entrega').value,
+                itens: carrinhoItens.map(i => `${i.quantidade}x ${i.nome}`).join(', '),
+                valor_total: carrinhoItens.reduce((acc, item) => acc + (item.preco * item.quantidade), 0),
+                status: 'Aguardando Pagamento'
+            };
+            try {
+                const res = await fetch('/api/encomendas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+                if (res.ok) {
+                    mostrarToast('Pedido Criado!', 'Encomenda salva com sucesso.');
+                    document.getElementById('form-manual').reset();
+                    carrinhoItens = [];
+                    atualizarCarrinhoManualUI();
+                    mudarAba('encomendas');
+                }
+            } catch (err) { console.error(err); }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  mfd-app:
+    image: node:18-alpine
+    container_name: mari-fernandes-doces
+    restart: unless-stopped
+    ports:
+      - "3050:3000" # Porta 3050 dedicada (livre de conflitos com go2rtc e PowerShell)
+    volumes:
+      - .:/app
+      # Aqui é onde garantimos que os dados vão para o local seguro (pode ajustar para o caminho do seu Disco D: se preferir)
+      # Exemplo no Windows: - D:/mfd_banco:/app/database
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      - PORT=3000
+      - NODE_ENV=development

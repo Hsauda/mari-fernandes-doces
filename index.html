@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mari Fernandes Doces | Confeitaria Artesanal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GOOGLE IDENTITY SERVICES API -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            coral: '#FF706D',
+                            lightCoral: '#F78784',
+                            peach: '#EE9D9A',
+                            softPink: '#E6B4B1',
+                            grayPink: '#DDCAC7',
+                            softMint: '#D5E1DE',
+                            mint: '#CCF7F4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .font-serif-custom { font-family: 'Playfair Display', serif; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="bg-[#FDFBF7] text-gray-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- CABEÇALHO FIXO -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-brand-softMint/50 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="w-11 h-11 flex-shrink-0 flex items-center justify-center">
+                    <img src="/LogoMarianaDoces.png" alt="Mari Fernandes Doces" class="w-full h-full object-contain rounded-full shadow-sm">
+                </div>
+                <div>
+                    <h1 class="font-serif-custom text-lg font-bold text-gray-900 leading-tight">Mari Fernandes</h1>
+                    <p class="text-xs text-[#FF706D] font-semibold tracking-wider">Doces & Afeto</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+                <a href="#cardapio" class="hover:text-[#FF706D] transition">Cardápio</a>
+                <a href="#proposito" class="hover:text-[#FF706D] transition">Nosso Propósito</a>
+                <a href="#como-funciona" class="hover:text-[#FF706D] transition">Como Encomendar</a>
+            </nav>
+
+            <a href="/admin" class="text-xs md:text-sm bg-brand-mint/40 text-gray-700 border border-brand-softMint px-4 py-2 rounded-xl font-semibold hover:bg-brand-mint transition shadow-sm flex items-center gap-2">
+                <i data-feather="lock" class="w-3.5 h-3.5 text-[#FF706D]"></i> Painel Admin
+            </a>
+        </div>
+    </header>
+
+    <!-- SEÇÃO DE DESTAQUE (HERO) -->
+    <section class="max-w-4xl mx-auto px-6 pt-24 pb-20 text-center">
+        <span class="inline-block bg-brand-mint text-gray-700 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 shadow-sm">
+            Somos movidas pela alegria ✨
+        </span>
+        <h2 class="font-serif-custom text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+            Transformando receitas tradicionais em doces modernos e afetivos.
+        </h2>
+        <p class="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light mb-10">
+            Existimos para alegrar o dia das pessoas, unindo amor, sabor e inovação até mesmo em um simples brigadeiro.
+        </p>
+        <div class="flex justify-center gap-4">
+            <a href="#cardapio" class="bg-[#FF706D] hover:bg-[#F78784] text-white font-semibold px-8 py-3.5 rounded-2xl transition shadow-lg shadow-[#FF706D]/25 flex items-center gap-2">
+                Ver Cardápio Exclusivo <i data-feather="arrow-down" class="w-4 h-4"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- CARDÁPIO COM FILTROS -->
+    <main id="cardapio" class="max-w-6xl mx-auto px-6 py-20 flex-1 w-full scroll-mt-24">
+        <div class="text-center md:text-left mb-10">
+            <span class="text-xs font-bold text-[#FF706D] uppercase tracking-widest block mb-1">Delícias Artesanais</span>
+            <h3 class="font-serif-custom text-3xl font-bold text-gray-900">Nosso Cardápio</h3>
+        </div>
+
+        <div id="filtros-container" class="flex flex-wrap gap-2 mb-10">
+            <button onclick="filtrarCategoria('Todos')" class="filtro-btn active px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-[#FF706D] text-white shadow-sm">Todos</button>
+        </div>
+
+        <div id="grid-produtos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="col-span-full text-center py-16 text-gray-400">Carregando cardápio...</div>
+        </div>
+    </main>
+
+    <!-- SEÇÃO PROPÓSITO -->
+    <section id="proposito" class="bg-brand-mint/20 border-y border-brand-softMint/60 py-28 scroll-mt-20">
+        <div class="max-w-5xl mx-auto px-6 text-center">
+            <span class="text-xs font-bold text-[#FF706D] uppercase tracking-widest block mb-2">Nosso Propósito & Causa</span>
+            <h3 class="font-serif-custom text-3xl font-bold text-gray-900 mb-6">Sabor com responsabilidade e afeto</h3>
+            <p class="text-gray-700 leading-relaxed text-base md:text-lg font-light max-w-3xl mx-auto mb-12">
+                Acreditamos que a forma com que criamos nossos doces, passada em nossa família por gerações, é capaz de alegrar momentos. Além disso, nos comprometemos com a sustentabilidade, reduzindo o uso de plásticos e adesivos para cuidar das próximas gerações.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                <div class="bg-white p-6 rounded-3xl border border-brand-softMint shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-brand-mint flex items-center justify-center text-[#FF706D] mb-4 font-bold">♥</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Receitas Afetivas</h4>
+                    <p class="text-xs text-gray-500 leading-relaxed">Tradição de família atualizada com inovação e inventividade.</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-brand-softMint shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-brand-mint flex items-center justify-center text-[#FF706D] mb-4 font-bold">🌿</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Sustentabilidade</h4>
+                    <p class="text-xs text-gray-500 leading-relaxed">Atenção ao impacto das embalagens e apoio a fornecedores conscientes.</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-brand-softMint shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-brand-mint flex items-center justify-center text-[#FF706D] mb-4 font-bold">✨</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Qualidade Única</h4>
+                    <p class="text-xs text-gray-500 leading-relaxed">Ingredientes selecionados para tocar o coração em cada detalhe.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO COMO FUNCIONA -->
+    <section id="como-funciona" class="max-w-6xl mx-auto px-6 py-28 scroll-mt-20">
+        <div class="text-center max-w-xl mx-auto mb-16">
+            <span class="text-xs font-bold text-[#FF706D] uppercase tracking-widest block mb-2">Praticidade</span>
+            <h3 class="font-serif-custom text-3xl font-bold text-gray-900">Como fazer sua encomenda</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm text-center">
+                <div class="w-12 h-12 bg-brand-mint text-[#FF706D] rounded-2xl flex items-center justify-center font-bold text-lg mx-auto mb-6">1</div>
+                <h4 class="font-bold text-gray-900 text-lg mb-2">Escolha o Doce</h4>
+                <p class="text-gray-500 text-sm leading-relaxed">Navegue pelas nossas categorias e adicione quantos itens quiser à sacola.</p>
+            </div>
+            <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm text-center">
+                <div class="w-12 h-12 bg-brand-mint text-[#FF706D] rounded-2xl flex items-center justify-center font-bold text-lg mx-auto mb-6">2</div>
+                <h4 class="font-bold text-gray-900 text-lg mb-2">Revise a Sacola</h4>
+                <p class="text-gray-500 text-sm leading-relaxed">Ajuste as quantidades e preencha os dados do evento com total segurança.</p>
+            </div>
+            <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm text-center">
+                <div class="w-12 h-12 bg-brand-mint text-[#FF706D] rounded-2xl flex items-center justify-center font-bold text-lg mx-auto mb-6">3</div>
+                <h4 class="font-bold text-gray-900 text-lg mb-2">Aproveite o Sabor</h4>
+                <p class="text-gray-500 text-sm leading-relaxed">Combinamos os detalhes pelo WhatsApp e pronto para celebrar!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTÃO FLUTUANTE -->
+    <div id="btn-carrinho-flutuante" onclick="abrirCarrinho()" class="fixed bottom-6 right-6 z-40 bg-[#FF706D] hover:bg-[#F78784] text-white px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-3 cursor-pointer transition-transform duration-200 hover:scale-105">
+        <div class="relative">
+            <i data-feather="shopping-bag" class="w-5 h-5"></i>
+            <span id="badge-contador" class="absolute -top-2 -right-2 bg-emerald-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">0</span>
+        </div>
+        <span class="font-semibold text-sm">Ver Sacola</span>
+    </div>
+
+    <!-- MODAL "VER MAIS" DE PRODUTO -->
+    <div id="modal-detalhes" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center p-4">
+        <div id="modal-overlay" class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300" onclick="fecharModalDetalhes()"></div>
+        
+        <div id="modal-box-wrapper" class="relative bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl z-10 border border-brand-softMint max-h-[90vh] overflow-y-auto transition-all duration-400 ease-in-out">
+            <button onclick="fecharModalDetalhes()" class="absolute top-4 right-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 transition">
+                <i data-feather="x" class="w-5 h-5"></i>
+            </button>
+            <div id="conteudo-detalhes-produto"></div>
+        </div>
+    </div>
+
+    <!-- GAVETA LATERAL DO CARRINHO / CHECKOUT -->
+    <div id="modal-carrinho" class="fixed inset-0 z-50 overflow-hidden pointer-events-none transition-all duration-300">
+        <div id="carrinho-overlay" class="absolute inset-0 bg-black/30 backdrop-blur-none opacity-0 transition-all duration-300 pointer-events-none" onclick="fecharCarrinho()"></div>
+
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div id="carrinho-painel" class="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out">
+                
+                <!-- CABEÇALHO DO PAINEL -->
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+                    <div class="flex items-center gap-2">
+                        <button id="btn-voltar-sacola" onclick="mudarViewCarrinho('sacola')" class="hidden p-1 rounded-full hover:bg-gray-100 text-gray-600 transition mr-1">
+                            <i data-feather="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <i data-feather="shopping-bag" class="w-5 h-5 text-[#FF706D]"></i>
+                        <h3 id="titulo-painel" class="font-serif-custom text-lg font-bold text-gray-900">Sua Sacola de Doces</h3>
+                    </div>
+                    <button onclick="fecharCarrinho()" class="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition">
+                        <i data-feather="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- CONTEÚDO DINÂMICO (VIEW 1: SACOLA / VIEW 2: CHECKOUT) -->
+                <div id="painel-conteudo" class="p-6 flex-1 overflow-y-auto space-y-4"></div>
+
+                <!-- RODAPÉ DINÂMICO -->
+                <div id="painel-rodape" class="p-5 border-t border-gray-100 bg-gray-50/50 shrink-0"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-white border-t border-brand-softMint/60 py-10 text-center text-sm text-gray-500">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 Mari Fernandes Doces. Todos os direitos reservados.</p>
+            <div class="flex gap-6">
+                <a href="https://www.instagram.com/mari.fernandesdoces/" target="_blank" class="text-gray-600 hover:text-[#FF706D] transition flex items-center gap-1.5 font-medium">
+                    <i data-feather="instagram" class="w-4 h-4"></i> Instagram
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        feather.replace();
+
+        let todosProdutos = [];
+        let carrinho = [];
+        let carrinhoTimeout = null;
+        let viewAtual = 'sacola'; 
+        let tokenClientGoogle = null;
+
+        let clienteLogado = {
+            nome: '',
+            telefone: '',
+            email: ''
+        };
+
+        // LISTA DE DATAS BLOQUEADAS MANUAIS (Formato AAAA-MM-DD)
+        const datasBloqueadas = [
+            '2026-12-25', 
+            '2026-12-31'  
+        ];
+
+        window.onload = function () {
+            carregarCardapioPublico();
+            if (typeof google !== 'undefined' && google.accounts) {
+                tokenClientGoogle = google.accounts.oauth2.initTokenClient({
+                    client_id: '436974796658-92vov57pbr1gr1aasch9cp2anlnnl00h.apps.googleusercontent.com',
+                    scope: 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                    callback: (tokenResponse) => {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                                headers: { 'Authorization': `Bearer ${tokenResponse.access_token}` }
+                            })
+                            .then(res => res.json())
+                            .then(data => {
+                                clienteLogado.nome = data.name || '';
+                                clienteLogado.email = data.email || '';
+                                
+                                const inputNome = document.getElementById('chk-nome');
+                                const inputEmail = document.getElementById('chk-email');
+                                const statusGoogle = document.getElementById('google-login-status');
+                                
+                                if (inputNome) inputNome.value = clienteLogado.nome;
+                                if (inputEmail) inputEmail.value = clienteLogado.email;
+                                if (statusGoogle) statusGoogle.innerText = `Conectado como ${clienteLogado.nome}`;
+                            })
+                            .catch(err => console.error('Erro ao buscar dados do Google', err));
+                        }
+                    }
+                });
+            }
+        };
+
+        async function carregarCardapioPublico() {
+            try {
+                const res = await fetch('/api/produtos');
+                todosProdutos = await res.json();
+                renderizarFiltros();
+                renderizarProdutos(todosProdutos);
+            } catch (err) {
+                console.error('Erro ao carregar cardápio', err);
+            }
+        }
+
+        function renderizarFiltros() {
+            const categorias = ['Todos', ...new Set(todosProdutos.map(p => p.categoria))];
+            const container = document.getElementById('filtros-container');
+            let html = '';
+            categorias.forEach(cat => {
+                const activeClass = cat === 'Todos' ? 'bg-[#FF706D] text-white shadow-sm' : 'bg-white text-gray-600 border border-brand-softMint hover:bg-brand-mint/30';
+                html += `<button onclick="filtrarCategoria('${cat}', this)" class="filtro-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition ${activeClass}">${cat}</button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function filtrarCategoria(categoria, btnElement) {
+            document.querySelectorAll('.filtro-btn').forEach(btn => {
+                btn.className = "filtro-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-white text-gray-600 border border-brand-softMint hover:bg-brand-mint/30";
+            });
+            if(btnElement) {
+                btnElement.className = "filtro-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-[#FF706D] text-white shadow-sm";
+            } else {
+                document.querySelector('.filtro-btn').className = "filtro-btn px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-[#FF706D] text-white shadow-sm";
+            }
+            const filtrados = categoria === 'Todos' ? todosProdutos : todosProdutos.filter(p => p.categoria === categoria);
+            renderizarProdutos(filtrados);
+        }
+
+        function renderizarProdutos(produtos) {
+            const container = document.getElementById('grid-produtos');
+            if (produtos.length === 0) {
+                container.innerHTML = '<p class="col-span-full text-center text-gray-400 py-12">Nenhum produto encontrado nesta categoria.</p>';
+                return;
+            }
+
+            let html = '';
+            produtos.forEach(p => {
+                let imgTag = p.imagem 
+                    ? `<img src="${p.imagem}" alt="${p.nome}" class="w-full h-48 object-cover rounded-2xl mb-4 shadow-sm border border-brand-softMint/50">` 
+                    : `<div class="w-full h-48 bg-brand-mint/30 rounded-2xl mb-4 flex items-center justify-center text-[#FF706D]/50 border border-brand-softMint/50"><i data-feather="image" class="w-10 h-10"></i></div>`;
+
+                html += `
+                    <div onclick='abrirDetalhesProduto("${p.id}")' class="bg-white rounded-3xl border border-brand-softMint/70 shadow-sm hover:shadow-xl hover:border-brand-coral/60 transition-all duration-300 p-6 flex flex-col justify-between group cursor-pointer">
+                        <div>
+                            ${imgTag}
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="text-xs px-3 py-1 rounded-full bg-brand-mint text-gray-700 font-semibold tracking-wide">${p.categoria}</span>
+                            </div>
+                            <h4 class="font-serif-custom text-xl font-bold text-gray-900 mb-2 group-hover:text-[#FF706D] transition">${p.nome}</h4>
+                            <p class="text-xs text-gray-500 mb-6 line-clamp-2">${p.descricao || 'Produção artesanal com receitas afetivas e exclusivas.'}</p>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-50 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] text-gray-400 block uppercase font-medium">A partir de</span>
+                                <span class="text-xl font-bold text-[#FF706D]">R$ ${Number(p.preco).toFixed(2)}</span>
+                            </div>
+                            <span class="bg-brand-mint/60 group-hover:bg-brand-mint text-gray-700 text-sm font-semibold px-4 py-2.5 rounded-2xl transition shadow-sm flex items-center gap-1.5">
+                                Ver mais
+                            </span>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            feather.replace();
+        }
+
+        function alterarQtdModal(btn, delta) {
+            const container = btn.parentElement;
+            const input = container.querySelector('.input-qtd-modal');
+            let val = parseInt(input.value) || 0;
+            val += delta;
+            if (val < 0) val = 0;
+            input.value = val;
+            
+            const precoBase = parseFloat(container.getAttribute('data-precobase')) || 0;
+            atualizarPrecoModal(precoBase);
+        }
+
+        function abrirDetalhesProduto(id) {
+            const produto = todosProdutos.find(p => p.id == id);
+            if (!produto) return;
+
+            let imgTag = produto.imagem 
+                ? `<img src="${produto.imagem}" alt="${produto.nome}" class="w-full h-64 object-cover rounded-2xl mb-4 shadow-sm border border-brand-softMint/50">` 
+                : `<div class="w-full h-64 bg-brand-mint/30 rounded-2xl mb-4 flex items-center justify-center text-[#FF706D]/50 border border-brand-softMint/50"><i data-feather="image" class="w-12 h-12"></i></div>`;
+
+            let opcionaisHTML = '';
+            try {
+                const ops = produto.opcionais ? JSON.parse(produto.opcionais) : [];
+                if (ops.length > 0) {
+                    opcionaisHTML += `<div class="mt-4 pt-4 border-t border-gray-100 space-y-3">
+                        <span class="text-xs font-bold text-[#FF706D] block uppercase tracking-wider mb-2">Complementos</span>`;
+                    
+                    ops.forEach(item => {
+                        const precoItem = Number(item.preco || 0);
+                        const tipo = item.tipo || 'extra';
+
+                        if (tipo === 'radio') {
+                            opcionaisHTML += `
+                            <label class="flex items-center justify-between text-xs text-gray-700 cursor-pointer bg-white p-3 rounded-2xl border border-brand-softMint/40 hover:border-brand-coral transition">
+                                <div class="flex items-center gap-2">
+                                    <input type="radio" name="radio_grupo" value="${item.nome}" data-preco="${precoItem}" onchange="atualizarPrecoModal(${produto.preco})" class="text-[#FF706D] focus:ring-[#FF706D]">
+                                    <span class="font-medium">${item.nome}</span>
+                                </div>
+                                <span class="font-semibold text-rose-600">${precoItem > 0 ? '+ R$ ' + precoItem.toFixed(2) : 'Incluso'}</span>
+                            </label>`;
+                        } else {
+                            opcionaisHTML += `
+                            <div class="flex items-center justify-between bg-white p-3 rounded-2xl border border-brand-softMint/40">
+                                <div>
+                                    <span class="font-bold text-gray-800 text-xs block">${item.nome}</span>
+                                    <span class="text-[11px] text-rose-600 font-semibold">${precoItem > 0 ? '+ R$ ' + precoItem.toFixed(2) : 'Incluso'}</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl p-1" data-precobase="${produto.preco}">
+                                    <button type="button" onclick="alterarQtdModal(this, -1)" class="w-7 h-7 bg-white rounded-lg flex items-center justify-center text-gray-600 shadow-sm hover:bg-gray-100 font-bold">-</button>
+                                    <input type="number" min="0" value="0" name="qtd_modal" data-nome="${item.nome}" data-preco="${precoItem}" class="input-qtd-modal w-8 text-center text-xs font-bold text-gray-800 bg-transparent outline-none" readonly>
+                                    <button type="button" onclick="alterarQtdModal(this, 1)" class="w-7 h-7 bg-[#FF706D] text-white rounded-lg flex items-center justify-center shadow-sm hover:bg-[#F78784] font-bold">+</button>
+                                </div>
+                            </div>`;
+                        }
+                    });
+                    opcionaisHTML += `</div>`;
+                }
+            } catch(e) {}
+
+            const precoBase = Number(produto.preco || 0);
+
+            const container = document.getElementById('conteudo-detalhes-produto');
+            container.innerHTML = `
+                ${imgTag}
+                <span class="text-xs px-3 py-1 rounded-full bg-brand-mint text-gray-700 font-semibold tracking-wide inline-block mb-2">${produto.categoria}</span>
+                <h4 class="font-serif-custom text-2xl font-bold text-gray-900 mb-1">${produto.nome}</h4>
+                <p class="text-sm text-gray-600 mb-4 leading-relaxed">${produto.descricao || 'Produção artesanal com receitas afetivas e exclusivas.'}</p>
+                
+                ${opcionaisHTML}
+
+                <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-gray-400 block uppercase font-medium">Preço Total</span>
+                        <span id="modal-preco-total" class="text-2xl font-bold text-[#FF706D]">R$ ${precoBase.toFixed(2)}</span>
+                    </div>
+                    <button onclick='adicionarDoModalAoCarrinhoAnimado("${produto.id}")' class="bg-[#FF706D] hover:bg-[#F78784] text-white font-semibold px-6 py-3.5 rounded-2xl transition shadow-lg shadow-[#FF706D]/25 flex items-center gap-2">
+                        <i data-feather="shopping-bag" class="w-4 h-4"></i> Adicionar à Sacola
+                    </button>
+                </div>
+            `;
+
+            const box = document.getElementById('modal-box-wrapper');
+            box.style.transform = '';
+            box.style.opacity = '';
+
+            document.getElementById('modal-detalhes').classList.remove('hidden');
+            feather.replace();
+        }
+
+        function atualizarPrecoModal(precoBase) {
+            let total = precoBase;
+            document.querySelectorAll('input[type="radio"]:checked').forEach(el => {
+                total += parseFloat(el.getAttribute('data-preco')) || 0;
+            });
+            document.querySelectorAll('input[name="qtd_modal"]').forEach(el => {
+                const qtd = parseInt(el.value) || 0;
+                const precoUnit = parseFloat(el.getAttribute('data-preco')) || 0;
+                total += qtd * precoUnit;
+            });
+            document.getElementById('modal-preco-total').innerText = `R$ ${total.toFixed(2)}`;
+        }
+
+        function fecharModalDetalhes() {
+            document.getElementById('modal-detalhes').classList.add('hidden');
+        }
+
+        function adicionarDoModalAoCarrinhoAnimado(id) {
+            const modalBox = document.getElementById('modal-box-wrapper');
+            const cartBtn = document.getElementById('btn-carrinho-flutuante');
+            const overlay = document.getElementById('modal-overlay');
+
+            if (!modalBox || !cartBtn) {
+                adicionarDoModalAoCarrinho(id);
+                return;
+            }
+
+            const boxRect = modalBox.getBoundingClientRect();
+            const cartRect = cartBtn.getBoundingClientRect();
+
+            const boxCenterX = boxRect.left + boxRect.width / 2;
+            const boxCenterY = boxRect.top + boxRect.height / 2;
+            const cartCenterX = cartRect.left + cartRect.width / 2;
+            const cartCenterY = cartRect.top + cartRect.height / 2;
+
+            const deltaX = cartCenterX - boxCenterX;
+            const deltaY = cartCenterY - boxCenterY;
+
+            overlay.style.opacity = '0';
+            modalBox.style.transition = 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.45s ease-in';
+            modalBox.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.12)`;
+            modalBox.style.opacity = '0';
+
+            setTimeout(() => {
+                adicionarDoModalAoCarrinho(id);
+                document.getElementById('modal-detalhes').classList.add('hidden');
+                modalBox.style.transition = '';
+                modalBox.style.transform = '';
+                modalBox.style.opacity = '';
+                overlay.style.opacity = '';
+
+                cartBtn.classList.add('scale-125');
+                setTimeout(() => { cartBtn.classList.remove('scale-125'); }, 200);
+            }, 400);
+        }
+
+        function adicionarDoModalAoCarrinho(id) {
+            const produto = todosProdutos.find(p => p.id == id);
+            if (!produto) return;
+
+            let precoFinal = Number(produto.preco || 0);
+            let detalhesEscolhidos = [];
+
+            document.querySelectorAll('input[type="radio"]:checked').forEach(el => {
+                precoFinal += parseFloat(el.getAttribute('data-preco')) || 0;
+                detalhesEscolhidos.push(el.value);
+            });
+
+            document.querySelectorAll('input[name="qtd_modal"]').forEach(el => {
+                const qtd = parseInt(el.value) || 0;
+                if (qtd > 0) {
+                    const precoUnit = parseFloat(el.getAttribute('data-preco')) || 0;
+                    precoFinal += qtd * precoUnit;
+                    detalhesEscolhidos.push(`${qtd}x ${el.getAttribute('data-nome')}`);
+                }
+            });
+
+            const nomeComDetalhes = detalhesEscolhidos.length > 0 
+                ? `${produto.nome} (${detalhesEscolhidos.join(', ')})` 
+                : produto.nome;
+
+            const itemExistente = carrinho.find(item => item.nome === nomeComDetalhes);
+            if (itemExistente) {
+                itemExistente.quantidade += 1;
+            } else {
+                carrinho.push({
+                    id: produto.id + (detalhesEscolhidos.length ? '-' + Math.random() : ''),
+                    nome: nomeComDetalhes,
+                    preco: precoFinal,
+                    categoria: produto.categoria,
+                    quantidade: 1
+                });
+            }
+
+            atualizarCarrinhoUI();
+            abrirCarrinho();
+        }
+
+        function alterarQuantidade(id, delta) {
+            const item = carrinho.find(i => i.id == id);
+            if (!item) return;
+            item.quantidade += delta;
+            if (item.quantidade <= 0) carrinho = carrinho.filter(i => i.id != id);
+            atualizarCarrinhoUI();
+        }
+
+        function mudarViewCarrinho(novaView) {
+            viewAtual = novaView;
+            const titulo = document.getElementById('titulo-painel');
+            const btnVoltar = document.getElementById('btn-voltar-sacola');
+
+            if (viewAtual === 'sacola') {
+                titulo.innerText = "Sua Sacola de Doces";
+                btnVoltar.classList.add('hidden');
+                renderizarSacolaView();
+            } else {
+                if (carrinho.length === 0) { alert('Sua sacola está vazia!'); return; }
+                titulo.innerText = "Finalizar Encomenda";
+                btnVoltar.classList.remove('hidden');
+                renderizarCheckoutView();
+            }
+        }
+
+        function renderizarSacolaView() {
+            const lista = document.getElementById('painel-conteudo');
+            const rodape = document.getElementById('painel-rodape');
+            const totalItens = carrinho.reduce((sum, item) => sum + item.quantidade, 0);
+            document.getElementById('badge-contador').innerText = totalItens;
+
+            if (carrinho.length === 0) {
+                lista.innerHTML = '<p class="text-center text-gray-400 py-16">Sua sacola está vazia.</p>';
+                rodape.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            let totalGeral = 0;
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.quantidade;
+                totalGeral += subtotal;
+                html += `
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <div class="flex-1 pr-3">
+                            <span class="text-[10px] uppercase font-bold text-[#FF706D] block">${item.categoria}</span>
+                            <h5 class="font-bold text-gray-900 text-sm">${item.nome}</h5>
+                            <span class="text-xs text-gray-500">R$ ${item.preco.toFixed(2)} un.</span> 
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                                <button onclick="alterarQuantidade('${item.id}', -1)" class="px-2.5 py-1 text-gray-600 hover:bg-gray-100 transition">-</button>
+                                <span class="px-2 text-xs font-bold text-gray-800">${item.quantidade}</span>
+                                <button onclick="alterarQuantidade('${item.id}', 1)" class="px-2.5 py-1 text-gray-600 hover:bg-gray-100 transition">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            lista.innerHTML = html;
+
+            rodape.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm text-gray-500 font-medium">Total Estimado</span>
+                    <span class="text-2xl font-bold text-[#FF706D]">R$ ${totalGeral.toFixed(2)}</span>
+                </div>
+                <button onclick="mudarViewCarrinho('checkout')" class="w-full bg-[#FF706D] hover:bg-[#F78784] text-white font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-[#FF706D]/25 flex items-center justify-center gap-2">
+                    Continuar para Dados <i data-feather="arrow-right" class="w-4 h-4"></i>
+                </button>
+            `;
+            feather.replace();
+        }
+
+        function renderizarCheckoutView() {
+            const conteudo = document.getElementById('painel-conteudo');
+            const rodape = document.getElementById('painel-rodape');
+            let totalGeral = carrinho.reduce((sum, item) => sum + (item.preco * item.quantidade), 0);
+
+            // Calcula data mínima (Hoje + 2 dias) -> bloqueia hoje e amanhã
+            const dataMinima = new Date();
+            dataMinima.setDate(dataMinima.getDate() + 2);
+            const minStr = dataMinima.toISOString().split('T')[0];
+
+            conteudo.innerHTML = `
+                <div class="space-y-4 pb-4">
+                    <!-- ENTRAR COM GOOGLE -->
+                    <div class="bg-white border border-gray-200 p-4 rounded-2xl shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-700">Preenchimento automático</span>
+                            <span class="text-[11px] text-emerald-600 font-semibold" id="google-login-status">${clienteLogado.nome ? 'Conectado ✓' : ''}</span>
+                        </div>
+                        <button type="button" onclick="dispararLoginGoogle()" class="w-full bg-white hover:bg-gray-50 text-gray-700 font-medium text-xs py-3 px-4 rounded-xl border border-gray-300 shadow-sm transition flex items-center justify-center gap-3">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.15v3.14C3.11 21.36 7.22 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.62H1.15C.42 8.09 0 9.77 0 11.5s.42 3.41 1.15 4.88l4.12-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.11 2.64 1.15 6.62l4.12 3.14c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                            <span>${clienteLogado.nome ? 'Conectado como ' + clienteLogado.nome : 'Continuar com o Google'}</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 mt-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Nome Completo *</label>
+                            <input type="text" id="chk-nome" value="${clienteLogado.nome}" placeholder="Ex: Mariana Silva" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">E-mail *</label>
+                            <input type="email" id="chk-email" value="${clienteLogado.email}" placeholder="seu@email.com" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Telefone / WhatsApp *</label>
+                                <input type="text" id="chk-fone" value="${clienteLogado.telefone}" placeholder="(11) 99999-9999" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Data do Evento *</label>
+                                <input type="date" id="chk-data" min="${minStr}" onchange="validarDataBloqueada(this)" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TIPO DE ATENDIMENTO (DEFAULT: RETIRADA NA LOJA) -->
+                    <div class="mt-4">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Tipo de Atendimento *</label>
+                        <select id="chk-tipo" onchange="toggleAtendimentoFields()" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-rose-400 bg-gray-50/50 font-medium">
+                            <option value="Retirada">Retirada na Loja</option>
+                            <option value="Entrega">Entrega (Delivery)</option>
+                        </select>
+                    </div>
+
+                    <!-- SUB-OPÇÕES DE RETIRADA NA LOJA (DEFAULT) -->
+                    <div id="bloco-retirada-opcoes" class="space-y-3 bg-brand-mint/15 p-4 rounded-2xl border border-brand-softMint">
+                        <label class="block text-xs font-bold text-gray-800 mb-2">Como deseja retirar o pedido?</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                                <input type="radio" name="sub_retirada" value="pessoalmente" checked onchange="toggleRetiradaTipo()" class="text-[#FF706D] focus:ring-[#FF706D]">
+                                <span>Retirada pessoalmente</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                                <input type="radio" name="sub_retirada" value="aplicativo" onchange="toggleRetiradaTipo()" class="text-[#FF706D] focus:ring-[#FF706D]">
+                                <span>Retirada por envio de aplicativo (Uber Flash / 99)</span>
+                            </label>
+                        </div>
+
+                        <!-- AVISO JURÍDICO OBJETIVO -->
+                        <div id="aviso-app-retirada" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
+                            <p class="font-bold mb-1">⚠️ Termo de Responsabilidade - Envio por Aplicativo:</p>
+                            <p>O pedido deve ser transportado exclusivamente na modalidade <strong>CARRO</strong>. Devido à fragilidade dos doces artesanais, a contratação do motorista e a responsabilidade integral por eventuais avarias, atrasos ou extravios durante o percurso são de <strong>total responsabilidade do cliente</strong>.</p>
+                        </div>
+                    </div>
+
+                    <!-- BLOCO DE ENTREGA (CONDICIONAL) -->
+                    <div id="bloco-entrega" class="hidden space-y-3 bg-rose-50/30 p-4 rounded-2xl border border-rose-100">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Endereço Completo de Entrega *</label>
+                            <input type="text" id="chk-endereco" placeholder="Rua, Número, Bairro e CEP" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none bg-white">
+                        </div>
+                        
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="chk-eu-mesmo" onchange="alternarEuMesmoRecebo()" class="w-4 h-4 text-[#FF706D] rounded border-gray-300 focus:ring-[#FF706D] cursor-pointer">
+                            <label for="chk-eu-mesmo" class="text-xs font-medium text-gray-700 cursor-pointer">Eu que vou receber</label>
+                        </div>
+
+                        <div id="container-responsavel">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Responsável pelo Recebimento *</label>
+                            <input type="text" id="chk-responsavel" placeholder="Nome de quem vai receber" class="w-full border border-gray-200 rounded-xl p-3 text-xs outline-none bg-white">
+                        </div>
+                    </div>
+
+                    <!-- TERMOS E CONDIÇÕES -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3 text-[11px] text-gray-600 leading-relaxed">
+                        <p class="font-bold text-gray-800">Termos e Condições Importantes:</p>
+                        <p>Para garantir a reserva do seu pedido em nossa agenda e iniciar a produção, solicitamos o pagamento de 50% do valor total ou, se preferir, o pagamento integral.</p>
+                        <p>Caso opte pelos 50%, o valor restante deverá ser transferido até 12h do dia anterior à entrega.</p>
+                        <p>Trabalhamos com alimentos perecíveis produzidos sob encomenda. Em caso de cancelamento solicitado com até 3 dias de antecedência da data de entrega, realizamos o reembolso de 50% do valor do pedido ou mantemos o valor como crédito para um pedido futuro. Cancelamentos com menos de 3 dias de antecedência não são reembolsáveis.</p>
+                        
+                        <div class="pt-2 border-t border-gray-200 flex items-start gap-2.5">
+                            <input type="checkbox" id="chk-ciente" class="mt-0.5 w-4 h-4 text-[#FF706D] rounded border-gray-300 focus:ring-[#FF706D] cursor-pointer">
+                            <label for="chk-ciente" class="text-xs font-bold text-gray-900 cursor-pointer">
+                                Estou ciente e concordo com as condições de pagamento e cancelamento acima.
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            rodape.innerHTML = `
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs text-gray-500 font-medium">Valor Total do Pedido</span>
+                    <span class="text-xl font-bold text-[#FF706D]">R$ ${totalGeral.toFixed(2)}</span>
+                </div>
+                <button onclick="finalizarPedidoOficial()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm">
+                    <i data-feather="message-circle" class="w-5 h-5"></i> Enviar Pedido via WhatsApp
+                </button>
+            `;
+            feather.replace();
+        }
+
+        function validarDataBloqueada(input) {
+            if (datasBloqueadas.includes(input.value)) {
+                alert('Infelizmente não temos mais vagas ou estamos de folga nesta data. Por favor, escolha outro dia.');
+                input.value = '';
+            }
+        }
+
+        function toggleAtendimentoFields() {
+            const tipo = document.getElementById('chk-tipo').value;
+            const blocoRetirada = document.getElementById('bloco-retirada-opcoes');
+            const blocoEntrega = document.getElementById('bloco-entrega');
+            if (tipo === 'Entrega') {
+                blocoRetirada.classList.add('hidden');
+                blocoEntrega.classList.remove('hidden');
+            } else {
+                blocoRetirada.classList.remove('hidden');
+                blocoEntrega.classList.add('hidden');
+            }
+        }
+
+        function toggleRetiradaTipo() {
+            const sub = document.querySelector('input[name="sub_retirada"]:checked').value;
+            const aviso = document.getElementById('aviso-app-retirada');
+            if (sub === 'aplicativo') {
+                aviso.classList.remove('hidden');
+            } else {
+                aviso.classList.add('hidden');
+            }
+        }
+
+        function alternarEuMesmoRecebo() {
+            const euMesmo = document.getElementById('chk-eu-mesmo').checked;
+            const containerResp = document.getElementById('container-responsavel');
+            const respInput = document.getElementById('chk-responsavel');
+            
+            if (euMesmo) {
+                containerResp.classList.add('hidden');
+                respInput.value = '';
+            } else {
+                containerResp.classList.remove('hidden');
+            }
+        }
+
+        function dispararLoginGoogle() {
+            if (tokenClientGoogle) {
+                tokenClientGoogle.requestAccessToken();
+            } else {
+                alert('A API do Google Sign-In está carregando. Tente novamente em alguns segundos.');
+            }
+        }
+
+        function finalizarPedidoOficial() {
+            const nome = document.getElementById('chk-nome').value.trim();
+            const email = document.getElementById('chk-email').value.trim();
+            const fone = document.getElementById('chk-fone').value.trim();
+            const dataEvento = document.getElementById('chk-data').value;
+            const tipoAtendimento = document.getElementById('chk-tipo').value;
+            const ciente = document.getElementById('chk-ciente').checked;
+
+            if (!nome || !email || !fone || !dataEvento) {
+                alert('Por favor, preencha todos os seus dados: Nome, E-mail, Telefone e a Data do Evento.');
+                return;
+            }
+
+            let endereco = '';
+            let responsavel = '';
+            let detalheAtendimento = '';
+
+            if (tipoAtendimento === 'Entrega') {
+                endereco = document.getElementById('chk-endereco').value.trim();
+                const euMesmo = document.getElementById('chk-eu-mesmo').checked;
+                responsavel = euMesmo ? nome : document.getElementById('chk-responsavel').value.trim();
+                
+                if (!endereco || (!euMesmo && !responsavel)) {
+                    alert('Por favor, preencha o Endereço de entrega e o Responsável pelo recebimento.');
+                    return;
+                }
+                detalheAtendimento = `Entrega (Recebedor: ${responsavel})`;
+            } else {
+                const subRetirada = document.querySelector('input[name="sub_retirada"]:checked').value;
+                detalheAtendimento = subRetirada === 'pessoalmente' 
+                    ? 'Retirada na Loja (Pessoalmente)' 
+                    : 'Retirada na Loja (Por Aplicativo de Carro - Resp. do Cliente)';
+            }
+
+            if (!ciente) {
+                alert('Você precisa marcar a caixinha de ciência dos termos de pagamento e cancelamento para prosseguir.');
+                return;
+            }
+
+            let totalGeral = carrinho.reduce((sum, item) => sum + (item.preco * item.quantidade), 0);
+            let mensagem = `Olá! Gostaria de confirmar minha encomenda na Mari Fernandes Doces:\n\n`;
+            
+            mensagem +=`*📋 Dados do Pedido:*\n`;
+            mensagem += `• Nome: ${nome}\n`;
+            mensagem += `• E-mail: ${email}\n`;
+            mensagem += `• WhatsApp: ${fone}\n`;
+            mensagem += `• Data do Evento: ${dataEvento.split('-').reverse().join('/')}\n`;
+            mensagem += `• Atendimento: ${detalheAtendimento}\n`;
+            
+            if (tipoAtendimento === 'Entrega') {
+                mensagem += `• Endereço: ${endereco}\n`;
+            }
+
+            mensagem += `\n*🛒 Itens Escolhidos:*\n`;
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.quantidade;
+                mensagem += `• ${item.quantidade}x ${item.nome} - R$ ${subtotal.toFixed(2)}\n`;
+            });
+
+            mensagem += `\n*💰 Valor Total:* R$ ${totalGeral.toFixed(2)}\n\n`;
+            mensagem += `Confirmo estar ciente das políticas de pagamento e cancelamento. Aguardo instruções para o pagamento!`;
+
+            window.open(`https://wa.me/5511949323817?text=${encodeURIComponent(mensagem)}`, '_blank');
+        }
+
+        function atualizarCarrinhoUI() {
+            const totalItens = carrinho.reduce((sum, item) => sum + item.quantidade, 0);
+            document.getElementById('badge-contador').innerText = totalItens;
+            if (viewAtual === 'sacola') {
+                renderizarSacolaView();
+            }
+        }
+
+        function abrirCarrinho() {
+            if (carrinhoTimeout) clearTimeout(carrinhoTimeout);
+            const modal = document.getElementById('modal-carrinho');
+            const overlay = document.getElementById('carrinho-overlay');
+            const painel = document.getElementById('carrinho-painel');
+            
+            viewAtual = 'sacola';
+            document.getElementById('titulo-painel').innerText = "Sua Sacola de Doces";
+            document.getElementById('btn-voltar-sacola').classList.add('hidden');
+            renderizarSacolaView();
+
+            modal.classList.remove('pointer-events-none');
+            overlay.classList.remove('opacity-0', 'backdrop-blur-none', 'pointer-events-none');
+            overlay.classList.add('opacity-100', 'backdrop-blur-xs');
+            painel.classList.remove('translate-x-full');
+            painel.classList.add('translate-x-0');
+        }
+
+        function fecharCarrinho() {
+            const modal = document.getElementById('modal-carrinho');
+            const overlay = document.getElementById('carrinho-overlay');
+            const painel = document.getElementById('carrinho-painel');
+            overlay.classList.remove('opacity-100', 'backdrop-blur-xs');
+            overlay.classList.add('opacity-0', 'backdrop-blur-none', 'pointer-events-none');
+            painel.classList.remove('translate-x-0');
+            painel.classList.add('translate-x-full');
+            setTimeout(() => { modal.classList.add('pointer-events-none'); }, 300);
+        }
+
+        // --- GESTO DE ARRASTAR PARA A DIREITA (SWIPE TO CLOSE) ---
+        let touchStartX = 0;
+        let touchCurrentX = 0;
+        const painelCarrinho = document.getElementById('carrinho-painel');
+
+        painelCarrinho.addEventListener('touchstart', e => {
+            touchStartX = e.touches[0].clientX;
+            touchCurrentX = touchStartX;
+        }, {passive: true});
+
+        painelCarrinho.addEventListener('touchmove', e => {
+            touchCurrentX = e.touches[0].clientX;
+            const diff = touchCurrentX - touchStartX;
+            if (diff > 0) {
+                painelCarrinho.style.transform = `translateX(${diff}px)`;
+            }
+        }, {passive: true});
+
+        painelCarrinho.addEventListener('touchend', e => {
+            const diff = touchCurrentX - touchStartX;
+            painelCarrinho.style.transform = '';
+            if (diff > 100) {
+                fecharCarrinho();
+            }
+            touchStartX = 0;
+            touchCurrentX = 0;
+        });
+    </script>
+</body>
+</html>

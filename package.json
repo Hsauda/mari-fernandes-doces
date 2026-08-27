@@ -1,0 +1,20 @@
+{
+  "name": "mari-fernandes-doces",
+  "version": "1.0.0",
+  "description": "Sistema de Encomendas - Mari Fernandes Doces",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "cors": "^2.8.6",
+    "express": "^4.22.2",
+    "express-basic-auth": "^1.2.1",
+    "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
