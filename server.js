@@ -9,19 +9,20 @@ process.on('unhandledRejection', (reason) => {
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
-const basicAuth = require('express-basic-auth'); // <-- Adicionado para segurança
+const basicAuth = require('express-basic-auth');
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001; // <-- Dinâmico para o Render funcionar
 
-// Middleware para aceitar JSON e requisições maiores (necessário para imagens em Base64)
+// Middleware para aceitar JSON e requisições maiores (imagens em Base64)
 app.use(express.json({ limit: '10mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+
+// Servir arquivos estáticos diretamente da raiz do projeto (onde está o index.html, imagens, etc.)
+app.use(express.static(__dirname));
 
 // --- CONFIGURAÇÃO DE SEGURANÇA ---
-// Isso vai pedir usuário e senha nativos do navegador
 const authMiddleware = basicAuth({
-    users: { 'mari': 'doces123' }, // <-- Você pode mudar o usuário e senha aqui!
+    users: { 'mari': 'doces123' },
     challenge: true,
     realm: 'Painel da Mari'
 });
@@ -61,9 +62,14 @@ db.serialize(() => {
     )`);
 });
 
+// --- ROTA PRINCIPAL (ABRE O SITE DA LOJA) ---
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 // --- ROTA PARA O PAINEL ADMINISTRATIVO (PROTEGIDA) ---
 app.get('/admin', authMiddleware, (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+    res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
 // --- ROTAS DA API: PRODUTOS ---
@@ -146,7 +152,7 @@ app.post('/api/encomendas', authMiddleware, (req, res) => {
 
 // Inicializar o servidor
 const server = app.listen(PORT, () => {
-    console.log(`Loja da Confeitaria rodando em http://localhost:${PORT}`);
+    console.log(`Loja da Confeitaria rodando na porta ${PORT}`);
 });
 
 server.on('error', (err) => {
